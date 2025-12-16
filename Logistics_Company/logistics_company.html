@@ -1,0 +1,984 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Logistics System — Frontend Demo</title>
+
+  <!-- Bootstrap 5 -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+  <!-- Bootstrap Icons -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+
+  <style>
+    :root {
+      --sidebar-width: 260px;
+    }
+
+    body {
+      background: #f6f8fb;
+    }
+
+    .sidebar {
+      width: var(--sidebar-width);
+      min-height: 100vh;
+      position: fixed;
+      left: 0;
+      top: 0;
+      padding: 1rem;
+      background: linear-gradient(180deg, #0d6efd10, #6c757d07);
+      border-right: 1px solid #e6e9ef;
+    }
+
+    .content {
+      margin-left: calc(var(--sidebar-width) + 1rem);
+      padding: 1.5rem;
+    }
+
+    .nav-link.active {
+      background: #0d6efd;
+      color: #fff !important;
+      border-radius: .5rem;
+    }
+
+    .card-small {
+      padding: 1rem;
+      border-radius: .75rem;
+      box-shadow: 0 6px 16px rgba(13, 110, 253, 0.06);
+      background: #fff;
+    }
+
+    .table-wrapper {
+      max-height: 58vh;
+      overflow: auto;
+    }
+
+    .clickable {
+      cursor: pointer;
+    }
+
+    .logo {
+      font-weight: 700;
+      color: #0d6efd;
+      font-size: 1.15rem;
+    }
+
+    .muted {
+      color: #6c757d;
+    }
+
+    .small-muted {
+      font-size: .85rem;
+      color: #6c757d;
+    }
+
+    @media (max-width: 900px) {
+      .sidebar {
+        position: relative;
+        width: 100%;
+        min-height: auto;
+        border-right: none;
+        border-bottom: 1px solid #eaeef6;
+      }
+
+      .content {
+        margin-left: 0;
+        margin-top: .5rem;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="d-flex align-items-center mb-3">
+      <div class="logo me-2"><i class="bi bi-truck"></i> LOGISTICS</div>
+      <small class="muted ms-auto">v1.0</small>
+    </div>
+
+    <nav class="nav flex-column" id="menu">
+      <a class="nav-link active mb-1" data-view="dashboard" href="#"><i class="bi bi-speedometer2 me-2"></i>
+        Dashboard</a>
+      <a class="nav-link mb-1" data-view="fleet" href="#"><i class="bi bi-car-front-fill me-2"></i> Fleet</a>
+      <a class="nav-link mb-1" data-view="deliveries" href="#"><i class="bi bi-box-seam me-2"></i> Deliveries</a>
+      <a class="nav-link mb-1" data-view="warehouse" href="#"><i class="bi bi-archive-fill me-2"></i> Warehouse</a>
+      <a class="nav-link mb-1" data-view="backup" href="#"><i class="bi bi-shield-lock-fill me-2"></i> Import /
+        Export</a>
+    </nav>
+
+    <hr>
+    <div class="small-muted">Quick actions</div>
+    <div class="d-grid gap-2 mt-2">
+      <button id="btnNewDelivery" class="btn btn-sm btn-primary"><i class="bi bi-plus-circle"></i> New Delivery</button>
+      <button id="btnNewVehicle" class="btn btn-sm btn-outline-primary"><i class="bi bi-plus-square"></i> New
+        Vehicle</button>
+    </div>
+
+  </aside>
+
+  <!-- CONTENT -->
+  <main class="content">
+
+    <!-- Dashboard -->
+    <section id="view-dashboard" class="view">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h3 class="mb-0">Dashboard</h3>
+        <div class="small-muted">Welcome — client-side demo</div>
+      </div>
+
+      <div class="row g-3 mb-3">
+        <div class="col-md-3">
+          <div class="card-small">
+            <div class="d-flex justify-content-between">
+              <div>
+                <div class="fs-5 fw-bold" id="statVehicles">0</div>
+                <div class="small-muted">Vehicles</div>
+              </div>
+              <div class="display-6 text-primary"><i class="bi bi-car-front-fill"></i></div>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-3">
+          <div class="card-small">
+            <div class="d-flex justify-content-between">
+              <div>
+                <div class="fs-5 fw-bold" id="statDeliveries">0</div>
+                <div class="small-muted">Deliveries</div>
+              </div>
+              <div class="display-6 text-success"><i class="bi bi-truck"></i></div>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-3">
+          <div class="card-small">
+            <div class="d-flex justify-content-between">
+              <div>
+                <div class="fs-5 fw-bold" id="statWarehouse">0</div>
+                <div class="small-muted">Warehouse SKUs</div>
+              </div>
+              <div class="display-6 text-warning"><i class="bi bi-box-seam"></i></div>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-3">
+          <div class="card-small">
+            <div>
+              <div class="fs-5 fw-bold" id="statPODs">0</div>
+              <div class="small-muted">Proof of Deliveries</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card p-3 mb-3">
+        <h5 class="mb-3">Recent Deliveries</h5>
+        <div id="recentDeliveries"></div>
+      </div>
+    </section>
+
+    <!-- FLEET -->
+    <section id="view-fleet" class="view" style="display:none;">
+      <div class="d-flex justify-content-between mb-3">
+        <h3>Fleet Management</h3>
+        <div>
+          <button id="btnAddVehicle" class="btn btn-primary btn-sm"><i class="bi bi-plus"></i> Add Vehicle</button>
+        </div>
+      </div>
+
+      <div class="card p-3 mb-3">
+        <div class="row g-2 align-items-center">
+          <div class="col-md-4">
+            <input id="fleetSearch" class="form-control form-control-sm"
+              placeholder="Search by plate, model, driver...">
+          </div>
+          <div class="col-md-4">
+            <select id="fleetFilterStatus" class="form-select form-select-sm">
+              <option value="">All status</option>
+              <option value="active">Active</option>
+              <option value="maintenance">Maintenance</option>
+              <option value="retired">Retired</option>
+            </select>
+          </div>
+          <div class="col text-end small-muted">Total: <span id="fleetCount">0</span></div>
+        </div>
+      </div>
+
+      <div class="card p-3 table-wrapper">
+        <table class="table table-hover table-sm mb-0">
+          <thead>
+            <tr>
+              <th class="clickable" data-sort="plate">Plate</th>
+              <th class="clickable" data-sort="model">Model</th>
+              <th>Driver</th>
+              <th class="clickable" data-sort="status">Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="fleetTable"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- DELIVERIES -->
+    <section id="view-deliveries" class="view" style="display:none;">
+      <div class="d-flex justify-content-between mb-3">
+        <h3>Delivery Tracking</h3>
+        <div>
+          <button id="btnQuickNewDelivery" class="btn btn-success btn-sm"><i class="bi bi-plus"></i> New
+            Delivery</button>
+        </div>
+      </div>
+
+      <div class="card p-3 mb-3">
+        <div class="row g-2">
+          <div class="col-md-3"><input id="deliverySearch" class="form-control form-control-sm"
+              placeholder="Search by ID, recipient, address..."></div>
+          <div class="col-md-3">
+            <select id="deliveryFilterStatus" class="form-select form-select-sm">
+              <option value="">All status</option>
+              <option value="pending">Pending</option>
+              <option value="in-transit">In-transit</option>
+              <option value="delivered">Delivered</option>
+              <option value="failed">Failed</option>
+            </select>
+          </div>
+          <div class="col text-end small-muted">Total: <span id="deliveryCount">0</span></div>
+        </div>
+      </div>
+
+      <div class="card p-0 table-wrapper">
+        <table class="table table-hover table-sm mb-0">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Recipient</th>
+              <th>Address</th>
+              <th>Vehicle</th>
+              <th>Status</th>
+              <th>POD</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="deliveryTable"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- WAREHOUSE -->
+    <section id="view-warehouse" class="view" style="display:none;">
+      <div class="d-flex justify-content-between mb-3">
+        <h3>Warehouse</h3>
+        <div>
+          <button id="btnAddStock" class="btn btn-outline-primary btn-sm"><i class="bi bi-plus"></i> Add SKU</button>
+        </div>
+      </div>
+
+      <div class="card p-3 mb-3">
+        <div class="row g-2">
+          <div class="col-md-4"><input id="warehouseSearch" class="form-control form-control-sm"
+              placeholder="Search SKU or name..."></div>
+          <div class="col text-end small-muted">Total SKUs: <span id="warehouseCount">0</span></div>
+        </div>
+      </div>
+
+      <div class="card p-3 table-wrapper">
+        <table class="table table-hover table-sm mb-0">
+          <thead>
+            <tr>
+              <th>SKU</th>
+              <th>Name</th>
+              <th>Location</th>
+              <th>Qty</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="warehouseTable"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- BACKUP -->
+    <section id="view-backup" class="view" style="display:none;">
+      <div class="d-flex justify-content-between mb-3">
+        <h3>Import / Export Data</h3>
+        <div class="small-muted">Backup or restore app data (JSON)</div>
+      </div>
+
+      <div class="card p-3">
+        <div class="mb-2">
+          <button id="btnExport" class="btn btn-outline-success btn-sm"><i class="bi bi-download"></i> Export
+            JSON</button>
+          <input id="fileImport" type="file" accept=".json" class="form-control form-control-sm d-inline-block ms-2"
+            style="width:320px;">
+        </div>
+        <div class="small-muted">Export creates a JSON file containing Fleet, Deliveries, Warehouse & POD images (as
+          data URLs).</div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- MODALS -->
+
+  <!-- Vehicle Modal -->
+  <div class="modal fade" id="modalVehicle" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+      <form id="formVehicle" class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">Add Vehicle</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <input type="hidden" id="vehicleId">
+          <div class="mb-2">
+            <label class="form-label">Plate Number</label>
+            <input id="vehiclePlate" required class="form-control">
+          </div>
+          <div class="mb-2">
+            <label class="form-label">Model</label>
+            <input id="vehicleModel" class="form-control" required>
+          </div>
+          <div class="mb-2">
+            <label class="form-label">Driver</label>
+            <input id="vehicleDriver" class="form-control">
+          </div>
+          <div class="mb-2">
+            <label class="form-label">Status</label>
+            <select id="vehicleStatus" class="form-select">
+              <option value="active">Active</option>
+              <option value="maintenance">Maintenance</option>
+              <option value="retired">Retired</option>
+            </select>
+          </div>
+          <div class="mb-2">
+            <label class="form-label">Notes</label>
+            <textarea id="vehicleNotes" class="form-control" rows="2"></textarea>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="submit" class="btn btn-primary">Save Vehicle</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Delivery Modal -->
+  <div class="modal fade" id="modalDelivery" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+      <form id="formDelivery" class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">New Delivery</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <input type="hidden" id="deliveryId">
+          <div class="mb-2">
+            <label class="form-label">Recipient</label>
+            <input id="deliveryRecipient" required class="form-control">
+          </div>
+          <div class="mb-2">
+            <label class="form-label">Address</label>
+            <input id="deliveryAddress" required class="form-control">
+          </div>
+          <div class="mb-2">
+            <label class="form-label">Assign Vehicle (optional)</label>
+            <select id="deliveryVehicle" class="form-select"></select>
+          </div>
+          <div class="mb-2">
+            <label class="form-label">Status</label>
+            <select id="deliveryStatus" class="form-select">
+              <option value="pending">Pending</option>
+              <option value="in-transit">In-transit</option>
+              <option value="delivered">Delivered</option>
+              <option value="failed">Failed</option>
+            </select>
+          </div>
+          <div class="mb-2">
+            <label class="form-label">Notes</label>
+            <textarea id="deliveryNotes" class="form-control" rows="2"></textarea>
+          </div>
+
+          <div class="mb-2">
+            <label class="form-label">Upload POD (image)</label>
+            <input id="podFile" accept="image/*" class="form-control form-control-sm" type="file">
+            <div id="podPreview" class="mt-2"></div>
+          </div>
+
+        </div>
+        <div class="modal-footer">
+          <button type="submit" class="btn btn-success">Save Delivery</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Warehouse Modal -->
+  <div class="modal fade" id="modalStock" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+      <form id="formStock" class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">Add Stock Item</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <input type="hidden" id="stockId">
+          <div class="mb-2">
+            <label class="form-label">SKU</label>
+            <input id="stockSKU" required class="form-control">
+          </div>
+          <div class="mb-2">
+            <label class="form-label">Name</label>
+            <input id="stockName" required class="form-control">
+          </div>
+          <div class="mb-2">
+            <label class="form-label">Location</label>
+            <input id="stockLocation" class="form-control">
+          </div>
+          <div class="mb-2">
+            <label class="form-label">Quantity</label>
+            <input id="stockQty" type="number" min="0" value="0" class="form-control">
+          </div>
+          <div class="mb-2">
+            <label class="form-label">Notes</label>
+            <textarea id="stockNotes" class="form-control" rows="2"></textarea>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-primary">Save Item</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Confirm Delete -->
+  <div class="modal fade" id="modalConfirm" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-sm">
+      <div class="modal-content p-3">
+        <div class="modal-body">
+          <div id="confirmText">Are you sure?</div>
+          <div class="text-end mt-3">
+            <button class="btn btn-secondary btn-sm me-2" data-bs-dismiss="modal">Cancel</button>
+            <button id="confirmYes" class="btn btn-danger btn-sm">Yes</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="position-fixed bottom-0 end-0 p-3" style="z-index:9999">
+    <div id="liveToast" class="toast align-items-center text-bg-primary border-0" role="alert">
+      <div class="d-flex">
+        <div class="toast-body" id="toastBody">Hello</div>
+        <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bootstrap JS -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+  <script>
+    /* =========================
+       Data layer (localStorage)
+       ========================= */
+    const STORAGE_KEYS = {
+      FLEET: 'logistics_fleet_v1',
+      DELIVERIES: 'logistics_deliveries_v1',
+      WAREHOUSE: 'logistics_warehouse_v1'
+    };
+
+    // helpers
+    const $ = sel => document.querySelector(sel);
+    const $$ = sel => Array.from(document.querySelectorAll(sel));
+
+    function uid(prefix = 'id') {
+      return prefix + '_' + Math.random().toString(36).slice(2, 9);
+    }
+
+    function loadData(key) {
+      try { return JSON.parse(localStorage.getItem(key)) || []; }
+      catch (e) { return []; }
+    }
+    function saveData(key, arr) { localStorage.setItem(key, JSON.stringify(arr)); }
+
+    // initial demo data on first load
+    function seedDemo() {
+      if (localStorage.getItem('logistics_seed_done')) return;
+      const demoFleet = [
+        { id: uid('v'), plate: 'ABC-123', model: 'Isuzu ELF', driver: 'Juan Dela Cruz', status: 'active', notes: 'Ready for city deliveries' },
+        { id: uid('v'), plate: 'XYZ-999', model: 'Hino 500', driver: 'Marites', status: 'maintenance', notes: 'Engine check' },
+      ];
+      const demoWarehouse = [
+        { id: uid('s'), sku: 'SKU-001', name: 'Toilet Paper Pack', location: 'A1-01', qty: 120, notes: '' },
+        { id: uid('s'), sku: 'SKU-002', name: 'Rice 10kg', location: 'B2-05', qty: 60, notes: '' },
+      ];
+      const demoDeliveries = [
+        { id: uid('d'), recipient: 'MegaMart Branch 1', address: '123 Main St', vehicleId: demoFleet[0].id, status: 'pending', notes: 'Fragile', pod: null, createdAt: Date.now() },
+        { id: uid('d'), recipient: 'Customer Juan', address: '45 Side Rd', vehicleId: null, status: 'in-transit', notes: 'Call before delivery', pod: null, createdAt: Date.now() - 3600 * 1000 }
+      ];
+
+      saveData(STORAGE_KEYS.FLEET, demoFleet);
+      saveData(STORAGE_KEYS.WAREHOUSE, demoWarehouse);
+      saveData(STORAGE_KEYS.DELIVERIES, demoDeliveries);
+      localStorage.setItem('logistics_seed_done', '1');
+    }
+
+    seedDemo();
+
+    /* =========================
+       UI & Rendering
+       ========================= */
+    let fleet = loadData(STORAGE_KEYS.FLEET);
+    let deliveries = loadData(STORAGE_KEYS.DELIVERIES);
+    let warehouse = loadData(STORAGE_KEYS.WAREHOUSE);
+
+    // Bootstrap components
+    const modalVehicle = new bootstrap.Modal($('#modalVehicle'));
+    const modalDelivery = new bootstrap.Modal($('#modalDelivery'));
+    const modalStock = new bootstrap.Modal($('#modalStock'));
+    const modalConfirm = new bootstrap.Modal($('#modalConfirm'));
+    const toast = new bootstrap.Toast($('#liveToast'));
+
+    // show toast
+    function showToast(msg) {
+      $('#toastBody').textContent = msg;
+      toast.show();
+    }
+
+    function persistAll() { saveData(STORAGE_KEYS.FLEET, fleet); saveData(STORAGE_KEYS.DELIVERIES, deliveries); saveData(STORAGE_KEYS.WAREHOUSE, warehouse); renderAll(); }
+
+    function renderAll() {
+      renderStats();
+      renderFleetTable();
+      renderDeliveriesTable();
+      renderWarehouseTable();
+      renderRecentDeliveries();
+      populateVehicleSelects();
+    }
+
+    // Stats
+    function renderStats() {
+      $('#statVehicles').textContent = fleet.length;
+      $('#statDeliveries').textContent = deliveries.length;
+      $('#statWarehouse').textContent = warehouse.length;
+      $('#statPODs').textContent = deliveries.filter(d => d.pod).length;
+      $('#fleetCount').textContent = fleet.length;
+      $('#deliveryCount').textContent = deliveries.length;
+      $('#warehouseCount').textContent = warehouse.length;
+    }
+
+    // Fleet table
+    function renderFleetTable() {
+      const tbody = $('#fleetTable');
+      tbody.innerHTML = '';
+      const q = $('#fleetSearch').value.trim().toLowerCase();
+      const statusFilter = $('#fleetFilterStatus').value;
+      let list = fleet.slice();
+      if (statusFilter) list = list.filter(it => it.status === statusFilter);
+      if (q) list = list.filter(it => (it.plate + ' ' + it.model + ' ' + it.driver).toLowerCase().includes(q));
+      list.forEach(it => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+        <td>${it.plate}</td>
+        <td>${it.model}</td>
+        <td>${it.driver || '-'}</td>
+        <td><span class="badge ${it.status === 'active' ? 'bg-success' : it.status === 'maintenance' ? 'bg-warning text-dark' : 'bg-secondary'}">${it.status}</span></td>
+        <td>
+          <button class="btn btn-sm btn-outline-primary me-1" data-act="edit-vehicle" data-id="${it.id}"><i class="bi bi-pencil"></i></button>
+          <button class="btn btn-sm btn-outline-danger" data-act="del-vehicle" data-id="${it.id}"><i class="bi bi-trash"></i></button>
+        </td>
+      `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    // deliveries table
+    function renderDeliveriesTable() {
+      const tbody = $('#deliveryTable');
+      tbody.innerHTML = '';
+      const q = $('#deliverySearch').value.trim().toLowerCase();
+      const statusFilter = $('#deliveryFilterStatus').value;
+      let list = deliveries.slice().sort((a, b) => b.createdAt - a.createdAt);
+      if (statusFilter) list = list.filter(it => it.status === statusFilter);
+      if (q) list = list.filter(it => (it.id + ' ' + it.recipient + ' ' + it.address).toLowerCase().includes(q));
+      list.forEach(it => {
+        const vehicle = fleet.find(f => f.id === it.vehicleId);
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+        <td>${it.id}</td>
+        <td>${it.recipient}</td>
+        <td>${it.address}</td>
+        <td>${vehicle ? vehicle.plate + ' (' + vehicle.model + ')' : '—'}</td>
+        <td><span class="badge ${it.status === 'delivered' ? 'bg-success' : it.status === 'in-transit' ? 'bg-info text-dark' : it.status === 'failed' ? 'bg-danger' : 'bg-secondary'}">${it.status}</span></td>
+        <td>${it.pod ? '<i class="bi bi-paperclip"></i> <button class="btn btn-sm btn-link p-0" data-act="view-pod" data-id="' + it.id + '">View</button>' : '-'}</td>
+        <td>
+          <button class="btn btn-sm btn-outline-primary me-1" data-act="edit-delivery" data-id="${it.id}"><i class="bi bi-pencil"></i></button>
+          <button class="btn btn-sm btn-outline-danger" data-act="del-delivery" data-id="${it.id}"><i class="bi bi-trash"></i></button>
+        </td>
+      `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    // warehouse
+    function renderWarehouseTable() {
+      const tbody = $('#warehouseTable');
+      tbody.innerHTML = '';
+      const q = $('#warehouseSearch').value.trim().toLowerCase();
+      let list = warehouse.slice();
+      if (q) list = list.filter(it => (it.sku + ' ' + it.name).toLowerCase().includes(q));
+      list.forEach(it => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+        <td>${it.sku}</td>
+        <td>${it.name}</td>
+        <td>${it.location || '-'}</td>
+        <td>${it.qty}</td>
+        <td>
+          <button class="btn btn-sm btn-outline-primary me-1" data-act="edit-stock" data-id="${it.id}"><i class="bi bi-pencil"></i></button>
+          <button class="btn btn-sm btn-outline-danger" data-act="del-stock" data-id="${it.id}"><i class="bi bi-trash"></i></button>
+        </td>
+      `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    // recent deliveries (dashboard)
+    function renderRecentDeliveries() {
+      const wrap = $('#recentDeliveries');
+      wrap.innerHTML = '';
+      const list = deliveries.slice().sort((a, b) => b.createdAt - a.createdAt).slice(0, 6);
+      if (list.length === 0) { wrap.innerHTML = '<div class="small-muted">No deliveries yet</div>'; return; }
+      const group = document.createElement('div');
+      group.className = 'list-group';
+      list.forEach(it => {
+        const v = fleet.find(f => f.id === it.vehicleId);
+        const label = document.createElement('div');
+        label.className = 'list-group-item list-group-item-action d-flex justify-content-between align-items-start';
+        label.innerHTML = `<div><div class="fw-bold">${it.recipient}</div><div class="small-muted">${it.address}</div></div>
+                         <div class="text-end small-muted">${new Date(it.createdAt).toLocaleString()}<div>${v ? v.plate : 'No vehicle'}</div></div>`;
+        group.appendChild(label);
+      });
+      wrap.appendChild(group);
+    }
+
+    // populate selects
+    function populateVehicleSelects() {
+      const sel = $('#deliveryVehicle');
+      sel.innerHTML = '<option value="">-- None --</option>';
+      fleet.forEach(f => {
+        const opt = document.createElement('option');
+        opt.value = f.id; opt.textContent = `${f.plate} — ${f.model}`;
+        sel.appendChild(opt);
+      });
+    }
+
+    /* =========================
+       Event bindings
+       ========================= */
+
+    // nav
+    $$('#menu .nav-link').forEach(a => {
+      a.addEventListener('click', e => {
+        e.preventDefault();
+        $$('#menu .nav-link').forEach(n => n.classList.remove('active'));
+        a.classList.add('active');
+        const view = a.dataset.view;
+        $$('.view').forEach(v => v.style.display = v.id === 'view-' + view ? '' : 'none');
+      });
+    });
+
+    // quick action buttons
+    $('#btnNewDelivery').addEventListener('click', () => openDeliveryModal());
+    $('#btnQuickNewDelivery').addEventListener('click', () => openDeliveryModal());
+    $('#btnNewVehicle').addEventListener('click', () => openVehicleModal());
+    $('#btnAddVehicle').addEventListener('click', () => openVehicleModal());
+    $('#btnAddStock').addEventListener('click', () => openStockModal());
+
+    // search & filters
+    $('#fleetSearch').addEventListener('input', renderFleetTable);
+    $('#fleetFilterStatus').addEventListener('change', renderFleetTable);
+    $('#deliverySearch').addEventListener('input', renderDeliveriesTable);
+    $('#deliveryFilterStatus').addEventListener('change', renderDeliveriesTable);
+    $('#warehouseSearch').addEventListener('input', renderWarehouseTable);
+
+    // table actions (delegated)
+    document.addEventListener('click', (e) => {
+      const actBtn = e.target.closest('[data-act]');
+      if (!actBtn) return;
+      const act = actBtn.dataset.act;
+      const id = actBtn.dataset.id;
+      if (act === 'edit-vehicle') editVehicle(id);
+      if (act === 'del-vehicle') confirmAction('Delete vehicle?', () => { fleet = fleet.filter(x => x.id !== id); persistAll(); showToast('Vehicle removed'); });
+      if (act === 'edit-delivery') editDelivery(id);
+      if (act === 'del-delivery') confirmAction('Delete delivery?', () => { deliveries = deliveries.filter(x => x.id !== id); persistAll(); showToast('Delivery removed'); });
+      if (act === 'view-pod') viewPOD(id);
+      if (act === 'edit-stock') editStock(id);
+      if (act === 'del-stock') confirmAction('Delete stock item?', () => { warehouse = warehouse.filter(x => x.id !== id); persistAll(); showToast('Stock removed'); });
+    });
+
+    // sort headers (simple client sort)
+    $$('.clickable').forEach(h => {
+      h.addEventListener('click', () => {
+        const key = h.dataset.sort;
+        fleet.sort((a, b) => String(a[key] || '').localeCompare(String(b[key] || '')));
+        renderFleetTable();
+      });
+    });
+
+    // forms
+    $('#formVehicle').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const id = $('#vehicleId').value;
+      const payload = {
+        id: id || uid('v'),
+        plate: $('#vehiclePlate').value.trim(),
+        model: $('#vehicleModel').value.trim(),
+        driver: $('#vehicleDriver').value.trim(),
+        status: $('#vehicleStatus').value,
+        notes: $('#vehicleNotes').value
+      };
+      if (id) {
+        fleet = fleet.map(f => f.id === id ? payload : f);
+        showToast('Vehicle updated');
+      } else {
+        fleet.push(payload);
+        showToast('Vehicle added');
+      }
+      persistAll();
+      modalVehicle.hide();
+    });
+
+    $('#formDelivery').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const id = $('#deliveryId').value;
+      const podFile = $('#podFile').files[0];
+      let podDataUrl = null;
+      if (podFile) {
+        podDataUrl = await fileToDataUrl(podFile);
+      }
+      const payload = {
+        id: id || uid('d'),
+        recipient: $('#deliveryRecipient').value.trim(),
+        address: $('#deliveryAddress').value.trim(),
+        vehicleId: $('#deliveryVehicle').value || null,
+        status: $('#deliveryStatus').value,
+        notes: $('#deliveryNotes').value,
+        pod: podDataUrl || (id ? (deliveries.find(x => x.id === id) || {}).pod : null),
+        createdAt: id ? (deliveries.find(x => x.id === id) || {}).createdAt : Date.now()
+      };
+      if (id) {
+        deliveries = deliveries.map(d => d.id === id ? payload : d);
+        showToast('Delivery updated');
+      } else {
+        deliveries.push(payload);
+        showToast('Delivery added');
+      }
+      persistAll();
+      modalDelivery.hide();
+      // reset pod input/preview
+      $('#podFile').value = '';
+      $('#podPreview').innerHTML = '';
+    });
+
+    $('#podFile').addEventListener('change', async (e) => {
+      const f = e.target.files[0];
+      if (!f) { $('#podPreview').innerHTML = ''; return; }
+      const url = await fileToDataUrl(f);
+      $('#podPreview').innerHTML = `<img src="${url}" style="max-width:100%;height:120px;object-fit:cover;border-radius:.4rem;border:1px solid #e6e9ef;">`;
+    });
+
+    $('#formStock').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const id = $('#stockId').value;
+      const payload = {
+        id: id || uid('s'),
+        sku: $('#stockSKU').value.trim(),
+        name: $('#stockName').value.trim(),
+        location: $('#stockLocation').value,
+        qty: Number($('#stockQty').value) || 0,
+        notes: $('#stockNotes').value
+      };
+      if (id) {
+        warehouse = warehouse.map(x => x.id === id ? payload : x);
+        showToast('Stock updated');
+      } else {
+        warehouse.push(payload);
+        showToast('Stock added');
+      }
+      persistAll();
+      modalStock.hide();
+    });
+
+    // import/export
+    $('#btnExport').addEventListener('click', () => {
+      const data = { fleet, deliveries, warehouse, exportedAt: Date.now() };
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = 'logistics-backup.json'; a.click();
+      URL.revokeObjectURL(url);
+      showToast('Exported JSON');
+    });
+
+    $('#fileImport').addEventListener('change', async (e) => {
+      const f = e.target.files[0];
+      if (!f) return;
+      try {
+        const txt = await f.text();
+        const d = JSON.parse(txt);
+        if (!confirm('Importing will replace current data — continue?')) return;
+        fleet = d.fleet || [];
+        deliveries = d.deliveries || [];
+        warehouse = d.warehouse || [];
+        persistAll();
+        showToast('Data imported');
+      } catch (err) {
+        alert('Invalid file: ' + err.message);
+      } finally {
+        e.target.value = '';
+      }
+    });
+
+    // confirm action helper
+    function confirmAction(text, cb) {
+      $('#confirmText').textContent = text;
+      modalConfirm.show();
+      $('#confirmYes').onclick = () => {
+        cb(); modalConfirm.hide();
+      };
+    }
+
+    // open modals
+    function openVehicleModal(data) {
+      if (data) {
+        $('#vehicleId').value = data.id;
+        $('#vehiclePlate').value = data.plate;
+        $('#vehicleModel').value = data.model;
+        $('#vehicleDriver').value = data.driver;
+        $('#vehicleStatus').value = data.status;
+        $('#vehicleNotes').value = data.notes;
+        $('#modalVehicle .modal-title').textContent = 'Edit Vehicle';
+      } else {
+        $('#formVehicle').reset();
+        $('#vehicleId').value = '';
+        $('#modalVehicle .modal-title').textContent = 'Add Vehicle';
+      }
+      modalVehicle.show();
+    }
+    function openDeliveryModal(data) {
+      if (data) {
+        $('#deliveryId').value = data.id;
+        $('#deliveryRecipient').value = data.recipient;
+        $('#deliveryAddress').value = data.address;
+        $('#deliveryVehicle').value = data.vehicleId || '';
+        $('#deliveryStatus').value = data.status;
+        $('#deliveryNotes').value = data.notes || '';
+        if (data.pod) $('#podPreview').innerHTML = `<img src="${data.pod}" style="max-width:100%;height:120px;object-fit:cover;border-radius:.4rem;border:1px solid #e6e9ef;">`; else $('#podPreview').innerHTML = '';
+        $('#modalDelivery .modal-title').textContent = 'Edit Delivery';
+      } else {
+        $('#formDelivery').reset();
+        $('#deliveryId').value = '';
+        $('#podPreview').innerHTML = '';
+        $('#modalDelivery .modal-title').textContent = 'New Delivery';
+      }
+      populateVehicleSelects();
+      modalDelivery.show();
+    }
+    function openStockModal(data) {
+      if (data) {
+        $('#stockId').value = data.id;
+        $('#stockSKU').value = data.sku;
+        $('#stockName').value = data.name;
+        $('#stockLocation').value = data.location;
+        $('#stockQty').value = data.qty;
+        $('#stockNotes').value = data.notes;
+        $('#modalStock .modal-title').textContent = 'Edit Stock Item';
+      } else {
+        $('#formStock').reset();
+        $('#stockId').value = '';
+        $('#stockQty').value = 0;
+        $('#modalStock .modal-title').textContent = 'Add Stock Item';
+      }
+      modalStock.show();
+    }
+
+    // edit helpers
+    function editVehicle(id) {
+      const v = fleet.find(x => x.id === id);
+      if (!v) return;
+      openVehicleModal(v);
+    }
+    function editDelivery(id) {
+      const d = deliveries.find(x => x.id === id);
+      if (!d) return;
+      openDeliveryModal(d);
+    }
+    function editStock(id) {
+      const s = warehouse.find(x => x.id === id);
+      if (!s) return;
+      openStockModal(s);
+    }
+
+    // view POD
+    function viewPOD(id) {
+      const d = deliveries.find(x => x.id === id);
+      if (!d || !d.pod) { alert('No POD attached'); return; }
+      const w = window.open('');
+      w.document.write(`<title>POD - ${id}</title><img src="${d.pod}" style="max-width:100%;height:auto;display:block;margin:12px auto;">`);
+    }
+
+    // convert file to data URL
+    function fileToDataUrl(file) {
+      return new Promise((resolve, reject) => {
+        const r = new FileReader();
+        r.onload = () => resolve(r.result);
+        r.onerror = reject;
+        r.readAsDataURL(file);
+      });
+    }
+
+    // initial render
+    renderAll();
+
+    // wire up sorting click (already bound above) and sample actions
+    // attach delegated event for action buttons inside tables is already done.
+
+    // final small UX flows
+    $('#btnNewVehicle').addEventListener('click', () => { $('#menu .nav-link[data-view="fleet"]').click(); openVehicleModal(); });
+    $('#btnNewDelivery').addEventListener('click', () => { $('#menu .nav-link[data-view="deliveries"]').click(); openDeliveryModal(); });
+
+    // keyboard shortcut: N to create delivery when on any page
+    document.addEventListener('keydown', (e) => {
+      const active = document.activeElement;
+      const tag = active ? active.tagName.toLowerCase() : '';
+
+      
+      if (['input', 'textarea', 'select'].includes(tag)) return;
+
+      
+      if (document.querySelector('.modal.show')) return;
+
+      // ✅ shortcut: N = New Delivery
+      if (e.key.toLowerCase() === 'n' && !e.ctrlKey && !e.metaKey) {
+        openDeliveryModal();
+      }
+    });
+
+    // render again when data changes externally (for dev convenience)
+    window.addEventListener('storage', () => {
+      fleet = loadData(STORAGE_KEYS.FLEET);
+      warehouse = loadData(STORAGE_KEYS.WAREHOUSE);
+      deliveries = loadData(STORAGE_KEYS.DELIVERIES);
+      renderAll();
+    });
+
+  </script>
+</body>
+
+</html>
